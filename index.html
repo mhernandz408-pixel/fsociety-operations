@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSOCIETY OPERATIONS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: monospace;
+}
+
+#screen {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 5px;
+    padding: 5px;
+}
+
+.panel {
+    background: #000;
+    border: 2px solid #344454;
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.output {
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    overflow: hidden;
+    color: #00ff00;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#typer {
+    outline: none;
+    cursor: text;
+}
+
+#fullscreen {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 10;
+    background: #101820;
+    color: #00ff00;
+    border: 1px solid #00aa00;
+    padding: 8px 12px;
+    font-family: monospace;
+    cursor: pointer;
+    opacity: 0.35;
+}
+
+#fullscreen:hover {
+    opacity: 1;
+}
+
+@media (max-width: 600px) {
+    #screen {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 3px;
+        padding: 3px;
+    }
+
+    .output {
+        font-size: 9px;
+        padding: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="screen">
+
+    <div class="panel">
+        <canvas id="matrix"></canvas>
+    </div>
+
+    <div class="panel">
+        <div class="output" id="autocode"></div>
+    </div>
+
+    <div class="panel" id="typer" tabindex="0">
+        <div class="output" id="typercode"></div>
+    </div>
+
+    <div class="panel">
+        <div class="output" id="space"></div>
+    </div>
+
+</div>
+
+<button id="fullscreen">PANTALLA COMPLETA</button>
+
+<script>
+// MATRIX
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*+-=<>";
+let drops = [];
+let fontSize = 16;
+
+function resizeMatrix() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const columns = Math.ceil(rect.width / fontSize);
+    drops = Array.from(
+        {length: columns},
+        () => Math.random() * -60
+    );
+}
+
+function drawMatrix() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+
+    ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.font = "bold 13px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+        const char = chars[Math.floor(Math.random() * chars.length)];
+
+        ctx.fillStyle = "#ccffcc";
+        ctx.fillText(char, x, y);
+
+        for (let j = 1; j < 5; j++) {
+            ctx.fillStyle = ["#00ff00", "#00aa00", "#005500", "#003300"][j - 1];
+            ctx.fillText(
+                chars[Math.floor(Math.random() * chars.length)],
+                x,
+                y - j * fontSize
+            );
+        }
+
+        drops[i] += Math.random() * 0.7 + 0.5;
+
+        if (y > height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+    }
+
+    requestAnimationFrame(drawMatrix);
+}
+
+resizeMatrix();
+drawMatrix();
+
+window.addEventListener("resize", resizeMatrix);
+
+// CODIGO AUTOMATICO
+const autoBox = document.getElementById("autocode");
+
+const codeLines = [
+    "import socket;",
+    "import sys;",
+    "import os;",
+    "function initializeSystem() {",
+    "    console.log('System initialized');",
+    "const connection = socket.create();",
+    "Scanning network interfaces...",
+    "for (let i = 0; i < 10; i++) {",
+    "    processData(i);",
+    "const response = 'OK';",
+    "if (response === 'OK') {",
+    "    console.log('Operation complete');",
+    "class NetworkScanner {",
+    "    analyze() { return true; }",
+    "const system = new System();",
+    "system.execute();",
+    "Loading modules...",
+    "Checking system integrity..."
+];
+
+function addAutoCode() {
+    const line = codeLines[Math.floor(Math.random() * codeLines.length)];
+    autoBox.textContent += line + "\n";
+
+    let lines = autoBox.textContent.split("\n");
+    if (lines.length > 35) {
+        autoBox.textContent = lines.slice(-30).join("\n");
+    }
+
+    autoBox.scrollTop = autoBox.scrollHeight;
+    setTimeout(addAutoCode, 120 + Math.random() * 150);
+}
+
+addAutoCode();
+
+// HACKER TYPER
+const typer = document.getElementById("typer");
+const typerBox = document.getElementById("typercode");
+
+const snippets = [
+    "import os;\n",
+    "import socket;\n",
+    "function connect() {\n",
+    "    console.log('Connecting...');\n",
+    "class NetworkScanner {\n",
+    "    analyze() {\n",
+    "        return 'OK';\n",
+    "for (const host of hosts) {\n",
+    "    console.log(host);\n",
+    "const result = analyzeSystem();\n",
+    "if (result) {\n",
+    "    console.log('Process complete');\n",
+    "const data = 'localhost';\n"
+];
+
+typer.addEventListener("keydown", function(event) {
+    if (event.key.length !== 1 && event.key !== "Enter") return;
+
+    event.preventDefault();
+
+    let text = "";
+    for (let i = 0; i < 3; i++) {
+        text += snippets[Math.floor(Math.random() * snippets.length)];
+    }
+
+    typerBox.textContent += text;
+
+    let lines = typerBox.textContent.split("\n");
+    if (lines.length > 100) {
+        typerBox.textContent = lines.slice(-70).join("\n");
+    }
+
+    typerBox.scrollTop = typerBox.scrollHeight;
+});
+
+// OPERACIONES ESPACIALES SIMULADAS
+const spaceBox = document.getElementById("space");
+
+const events = [
+    "[SYSTEM] Telemetry received",
+    "[ORBIT] Calculating trajectory...",
+    "[SIGNAL] Signal integrity: OK",
+    "[SAT] Simulated connection established",
+    "[DATA] Processing orbital data",
+    "[RADAR] Updating coordinates",
+    "[SYSTEM] Verification complete",
+    "[GROUND] Ground station active",
+    "[FLIGHT] Flight simulation running",
+    "[NETWORK] Data link stable",
+    "[STATUS] All systems operational",
+    "[MISSION] Analysis complete"
+];
+
+function spaceUpdate() {
+    const event = events[Math.floor(Math.random() * events.length)];
+
+    spaceBox.textContent += event + "\n";
+
+    let lines = spaceBox.textContent.split("\n");
+    if (lines.length > 40) {
+        spaceBox.textContent = lines.slice(-30).join("\n");
+    }
+
+    spaceBox.scrollTop = spaceBox.scrollHeight;
+
+    setTimeout(spaceUpdate, 400 + Math.random() * 800);
+}
+
+spaceUpdate();
+
+// PANTALLA COMPLETA
+document.getElementById("fullscreen").addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+    } else {
+        document.exitFullscreen();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "F11") {
+        event.preventDefault();
+
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    }
+});
+</script>
+
+</body>
+</html>
